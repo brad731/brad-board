@@ -610,13 +610,15 @@ function renderFilters(){
   }
   return `<span class="chip ${UI.project===k?'on':''}" data-p="${k}" title="Open ${esc(v.name)} pipeline"><span class="dot" style="background:${v.color}"></span>${esc(v.name)} <span class="n">${n}</span></span>`;
  }).join('');
- // Project dropdown. The pills stay in the page, hidden by the styles, and still do the work (see the change handler).
- const opt=(val,name,n,on,tail)=>`<option value="${esc(val)}"${on?' selected':''}>${esc(name)} (${n})${tail||''}</option>`;
- const pick=`<label class="label" for="projPick">Project</label><select id="projPick" class="proj-pick" title="Show one project">`
-  +opt('','All',openAll,!UI.project)
-  +Object.entries(P).map(([k,v])=>k===GROK_PROJECT?opt('__grok',v.name,counts[k]||0,false,' →'):opt(k,v.name,counts[k]||0,UI.project===k)).join('')
-  +`</select>`;
- fil.innerHTML=pick+html;
+ // Project dropdown. The pills stay in the page, hidden, and still do the work (see the change handler).
+ // The dropdown is built once and then only updated, so a redraw does not close it or move the focus.
+ const opt=(val,name,n,tail)=>`<option value="${esc(val)}">${esc(name)} (${n})${tail||''}</option>`;
+ const opts=opt('','All',openAll)+Object.entries(P).map(([k,v])=>k===GROK_PROJECT?opt('__grok',v.name,counts[k]||0,' →'):opt(k,v.name,counts[k]||0)).join('');
+ if(!$('projPick'))fil.innerHTML=`<label class="label" for="projPick">Project</label><select id="projPick" class="proj-pick" title="Show one project"></select><span id="projChips" hidden></span>`;
+ const pick=$('projPick'),box=$('projChips');
+ if(pick._h!==opts){pick.innerHTML=opts;pick._h=opts}
+ pick.value=UI.project&&UI.project!==GROK_PROJECT&&P[UI.project]?UI.project:'';
+ if(box._h!==html){box.innerHTML=html;box._h=html}
 }
 
 function boardColumns(){
@@ -861,7 +863,6 @@ document.addEventListener('change',e=>{
  const chip=val==='__grok'?chips.find(c=>c.classList.contains('grok-link')):chips.find(c=>c.dataset.p===val);
  if(val==='__grok')pick.value=UI.project||'';
  if(chip)chip.click();
- const again=$('projPick');if(again&&val!=='__grok')again.focus();
 });
 
 
