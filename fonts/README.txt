@@ -3,7 +3,7 @@ Fonts for Brad's Board
 
 These are the three Brad Rix brand fonts, served from this folder so the
 board does not call a font service. The files are unchanged copies of the
-Google Fonts releases.
+font files in the Brad Rix brand folder.
 
   InterTight-ExtraBold.ttf, InterTight-Medium.ttf
     Inter Tight. Copyright 2022 The Inter Project Authors.
