@@ -136,6 +136,17 @@ cd /tmp/brad-board-pages && git add index.html grok-tasks.html && git commit -m 
 #    rebuild board_html.ts, deploy_edge_function, then GET ?api=publish
 ```
 
+## Brand styling
+
+The board uses the Brad Rix brand: dark ground, Inter Tight, JetBrains Mono, blue and gold.
+
+- The look lives in the `<style>` block at the top of `index.html` (the same block is in `grok-tasks.html`) and in the `fonts/` folder.
+- The project filter is one dropdown (`#projPick`). It is the only script change: two small parts marked "Project dropdown", one in `renderFilters` and one `change` handler. The old pills are still in the page, hidden by the styles, and the dropdown clicks them, so filtering works as before.
+- On phones the whole page scrolls and each column is one screen tall. That is in the `<style>` block too.
+- Before the next redeploy, copy the `<style>` block and the two "Project dropdown" parts into `/workspace/taskboard/template.html`. If the template keeps the old versions, the next push will undo them.
+- A redeploy only replaces the two HTML files, so `fonts/` stays where it is. Keep it in the repo.
+- No ids, classes or data attributes were removed. Card data, statuses, the Supabase calls and the agent API are untouched.
+
 ## Local files
 
 - `/workspace/taskboard/board.html` — v18 board (index + grok-tasks.html)
