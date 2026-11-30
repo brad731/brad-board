@@ -272,6 +272,14 @@ main.list-mode{display:block;overflow:auto;padding:12px 16px 24px}
   .task-table td.t-title::before{display:none}
   .task-table td.t-title{padding-top:8px;padding-bottom:8px}
 }
+/* Phones, upright or on their side: the whole page scrolls, so the board is not squeezed under the buttons and filters.
+   Scroll down and the board fills the screen. Each column is one screen tall and still scrolls inside, as on a desktop. */
+@media (max-width:700px),(pointer:coarse) and (max-height:500px){
+  html,body{height:auto}
+  body{display:block;min-height:100vh}
+  main.list-mode{overflow:visible}
+  .col{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head><body>
