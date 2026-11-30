@@ -136,6 +136,15 @@ cd /tmp/brad-board-pages && git add index.html grok-tasks.html && git commit -m 
 #    rebuild board_html.ts, deploy_edge_function, then GET ?api=publish
 ```
 
+## Brand styling
+
+The board uses the Brad Rix brand: dark ground, Inter Tight, JetBrains Mono, blue and gold.
+
+- All of it lives in the `<style>` block at the top of `index.html` (the same block is in `grok-tasks.html`) and in the `fonts/` folder.
+- Before the next redeploy, copy that `<style>` block into `/workspace/taskboard/template.html`. If the template keeps the old block, the next push will undo the brand look.
+- A redeploy only replaces the two HTML files, so `fonts/` stays where it is. Keep it in the repo.
+- Design only. No ids, classes, data attributes or script lines were changed.
+
 ## Local files
 
 - `/workspace/taskboard/board.html` — v18 board (index + grok-tasks.html)
