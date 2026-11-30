@@ -84,7 +84,7 @@ button.wake:disabled{opacity:.6;cursor:wait}
 .toast.err{border-color:rgba(233,130,67,.7);color:var(--orange)}
 .toast.busy{border-color:rgba(225,179,48,.7);color:var(--yellow)}
 
-/* Board links, toggles and project filters. Pills are drawn 30px tall; the ::after stretches the tap area into the space around them. */
+/* Board links and toggles. Pills are drawn 30px tall; the ::after stretches the tap area to 44px. */
 .board-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .nav-link,.chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:20px;border:1px solid var(--divider);background:rgba(11,13,18,.45);font:500 13px/1 var(--f-d);color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .nav-link::after,.chip::after{content:"";position:absolute;inset:calc(var(--gap-y,14px)/-2 - 1px) -1px}
@@ -102,8 +102,13 @@ button.wake:disabled{opacity:.6;cursor:wait}
 .tip b{color:var(--ink);font-weight:800}
 .tip b:first-child{display:inline-block;margin-right:3px;font:400 15px/1 var(--f-a);color:var(--blue);transform:rotate(-3deg)}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--hair)}
-.toolbar .label{margin-right:4px;font:500 11px/1.2 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
-.filters{--gap-y:8px;display:flex;gap:var(--gap-y) 6px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--hair)}
+.toolbar .label,.filters .label{margin-right:4px;font:500 11px/1.2 var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+/* Project filter: one dropdown. The old pills stay in the page for the script and are hidden here. */
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--hair)}
+.filters .chip{display:none}
+.proj-pick{min-height:var(--tap);max-width:100%;padding:0 10px;background-color:rgba(11,13,18,.7);border:1px solid var(--control);border-radius:6px;color:var(--ink);font:500 14px/1.2 var(--f-d);cursor:pointer}
+.proj-pick:hover{border-color:var(--ink)}
+.proj-pick:focus{border-color:var(--blue)}
 .pipe-bar{display:none;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--hair);background:rgba(17,115,187,.16)}
 .pipe-bar.show{display:flex}
 .pipe-bar h2{margin:0;min-width:0;font:800 18px/1.2 var(--f-d);letter-spacing:-.02em;color:var(--ink)}
@@ -236,7 +241,6 @@ main.list-mode{display:block;overflow:auto;padding:12px 16px 24px}
 /* Touch screens: 44px buttons and fields. */
 @media (pointer:coarse),(max-width:700px){
   :root{--tap:44px}
-  .filters{--gap-y:14px}
   .task-table select.col-pick{min-height:44px;font-size:16px}
   .card:hover .card-tools button,.card.menu-open .card-tools button,.card:focus-within .card-tools button{min-width:44px}
   .card:hover .card-tools button::after,.card.menu-open .card-tools button::after,.card:focus-within .card-tools button::after{content:"";position:absolute;inset:-10px -1px}
@@ -253,6 +257,7 @@ main.list-mode{display:block;overflow:auto;padding:12px 16px 24px}
   header .title-block{flex:1 1 0}
   .sync-pill{align-self:flex-start}
   .search{width:100%;font-size:16px}
+  .proj-pick{flex:1;min-width:0;font-size:16px}
   .tip,.toolbar,.filters,.pipe-bar{padding-left:16px;padding-right:16px}
   .tip{font-size:12px;line-height:1.4}
   .toolbar{padding-top:7px;padding-bottom:7px}
@@ -605,7 +610,13 @@ function renderFilters(){
   }
   return `<span class="chip ${UI.project===k?'on':''}" data-p="${k}" title="Open ${esc(v.name)} pipeline"><span class="dot" style="background:${v.color}"></span>${esc(v.name)} <span class="n">${n}</span></span>`;
  }).join('');
- fil.innerHTML=html;
+ // Project dropdown. The pills stay in the page, hidden by the styles, and still do the work (see the change handler).
+ const opt=(val,name,n,on,tail)=>`<option value="${esc(val)}"${on?' selected':''}>${esc(name)} (${n})${tail||''}</option>`;
+ const pick=`<label class="label" for="projPick">Project</label><select id="projPick" class="proj-pick" title="Show one project">`
+  +opt('','All',openAll,!UI.project)
+  +Object.entries(P).map(([k,v])=>k===GROK_PROJECT?opt('__grok',v.name,counts[k]||0,false,' →'):opt(k,v.name,counts[k]||0,UI.project===k)).join('')
+  +`</select>`;
+ fil.innerHTML=pick+html;
 }
 
 function boardColumns(){
@@ -840,6 +851,17 @@ document.addEventListener('change',e=>{
  if(!sel)return;
  const t=S.tasks.find(x=>x.id===sel.dataset.listCol);
  if(t)moveTask(t,sel.value);
+});
+// Project dropdown: choosing an option clicks the matching hidden pill, so the filter works exactly as before.
+document.addEventListener('change',e=>{
+ const pick=e.target.closest('#projPick');
+ if(!pick)return;
+ const val=pick.value;
+ const chips=[...document.querySelectorAll('#filters .chip')];
+ const chip=val==='__grok'?chips.find(c=>c.classList.contains('grok-link')):chips.find(c=>c.dataset.p===val);
+ if(val==='__grok')pick.value=UI.project||'';
+ if(chip)chip.click();
+ const again=$('projPick');if(again&&val!=='__grok')again.focus();
 });
 
 
