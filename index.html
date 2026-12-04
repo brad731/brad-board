@@ -366,7 +366,7 @@ main.list-mode{display:block;overflow:auto;padding:12px 16px 24px}
  <label class="btn">Import JSON<input type="file" id="imp" accept=".json,application/json" hidden></label>
  <button id="resetBtn" title="Reload board from live server">Reload live</button>
 </header>
-<div class="tip" id="tip"><b>Live sync on</b> — Ask stays on the card. Tap <b>Send to Brad OS</b> to wake answers now (weekday cron is backup). Bookmark this HTTPS link.</div>
+<div class="tip" id="tip"><b>Live sync on</b> — Ask stays on the card. Tap <b>Send to Brad OS</b> to wake answers now. Bookmark this HTTPS link.</div>
 <div class="toolbar" id="toggles">
  <span class="label">Show</span>
  <span class="chip toggle on" data-tog="hideDone">Hide completed</span>
@@ -426,7 +426,7 @@ main.list-mode{display:block;overflow:auto;padding:12px 16px 24px}
 <script>
 const KEY='brad-board-v16';
 const WHKEY=KEY+'-ask-webhook';
-const BOARD_VERSION='v18';
+const BOARD_VERSION='v19';
 const GROK_PROJECT='grokbot';
 function detectGrokBoard(){
  try{
@@ -741,7 +741,7 @@ function applyBoardChrome(){
  if(tip){
   tip.innerHTML=IS_GROK
    ?'<b>Grok Bot Tasks</b> — a separate board for things you need from Grok Bot, and things Grok Bot needs from you. Cards stay in sync with the main board. <a href="./" style="color:#93C5FD">Back to Brad\'s Board</a>.'
-   :'<b>Live sync on</b> — Ask stays on the card. Tap <b>Send to Brad OS</b> to wake answers now (weekday cron is backup). Bookmark this HTTPS link.';
+   :'<b>Live sync on</b> — Ask stays on the card. Tap <b>Send to Brad OS</b> to wake answers now. Bookmark this HTTPS link.';
  }
 }
 function listTasks(){
@@ -1174,13 +1174,9 @@ function scheduleAskNotify(){
 }
 async function notifyBradOS(opts){
  opts=opts||{};
- const cfg=getAskWebhook();
- if(!cfg||!cfg.url){
-  if(opts.quietIfUnconfigured)return false;
-  openWhModal();
-  toast('Paste webhook once, then send','busy');
-  return false;
- }
+ // The server now holds the webhook (Supabase secrets), so this works on any device with nothing pasted.
+ // A pasted webhook (the cog) is only a fallback.
+ const cfg=getAskWebhook()||{url:'',key:''};
  if(wakeInFlight){toast('Already sending…','busy');return false}
  wakeInFlight=true;
  const btn=$('wakeBtn');
@@ -1191,7 +1187,7 @@ async function notifyBradOS(opts){
  const body={
   source:'brad-board',event:'ask-now',openAskIds:openIds,
   at:new Date().toISOString(),reason:opts.reason||'button',
-  webhookUrl:cfg.url,webhookKey:cfg.key||''
+  webhookUrl:cfg.url||'',webhookKey:cfg.key||''
  };
  try{
   const res=await fetch(SB_URL+'/functions/v1/brad-board?api=wake',{
@@ -1206,6 +1202,10 @@ async function notifyBradOS(opts){
   }
   console.warn('wake failed',res.status,j);
   const st=(j&&j.status)||res.status;
+  if(res.status===400&&j&&/not configured/i.test(j.error||'')){
+   if(opts.quietIfUnconfigured)return false;
+   toast('Send to Brad OS is not set up on the server yet','err');return false;
+  }
   toast('Failed ('+st+') — check webhook URL/key','err');
   return false;
  }catch(e){
